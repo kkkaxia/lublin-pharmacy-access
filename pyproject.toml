@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lublin-pharmacies"
+version = "1.0.0"
+description = "Spatial access to pharmacies in the districts of Lublin and proposed sites for new ones"
+readme = "README.md"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+  "folium>=0.17",
+  "geopandas>=1.0",
+  "matplotlib>=3.8",
+  "numpy>=1.26",
+  "shapely>=2.0",
+]
+
+[project.optional-dependencies]
+download = ["osmnx>=2.0"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+lublin_pharmacies = ["fonts/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
