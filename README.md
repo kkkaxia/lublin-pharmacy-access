@@ -15,6 +15,8 @@ the 27 districts, ranks the districts by need and proposes sites for five new ph
 **[Open the interactive map](https://kkkaxia.github.io/lublin-pharmacy-access/map/)** | [Results](#results) |
 [Method](#method) | [Run it](#run-it) | [Data](#data)
 
+<img src="docs/coverage.gif" alt="Animated map of Lublin: circles around 136 pharmacies grow from 0 to 1000 m. They cover 31.7% of the city at 500 m and 56.4% at 1000 m. With five new pharmacies the share at 500 m is 33.5%" width="100%">
+
 ## Results
 
 | | |
@@ -24,17 +26,14 @@ the 27 districts, ranks the districts by need and proposes sites for five new ph
 | Districts without any pharmacy | Hajdów - Zadębie, Szerokie, Węglin Płn. |
 | Area within 500 m after opening five new sites | 33.5% (+1.8 percentage points) |
 
-<p align="center">
-  <img src="docs/figures/coverage_500m.png" alt="Areas of Lublin within 500 m of a pharmacy" width="49%">
-  <img src="docs/figures/need_index.png" alt="Need index by district and five proposed sites" width="49%">
-</p>
-
 Five circles of 500 m cover at most 2.7% of the city, and the proposed sites lie near its boundary, so part of that area
 falls outside Lublin. The model does not know where people live, which is its main limitation.
 
 <p align="center">
   <img src="docs/figures/need_ranking.png" alt="Ten districts with the highest need index" width="80%">
 </p>
+
+The need index of all 27 districts is on [a separate map](docs/figures/need_index.png), together with the five sites.
 
 | Site | District | Nearest pharmacy now | Score |
 |---:|---|---:|---:|
@@ -69,7 +68,8 @@ python -m lublin_pharmacies
 ```
 
 The command rebuilds the tables, figures and the interactive map in a few seconds. Options: `--walk 800` changes the
-walking distance, `--sites 10` the number of proposed sites.
+walking distance, `--sites 10` the number of proposed sites. The animation has its own command,
+`python -m lublin_pharmacies.animation`.
 
 Tests: `pip install -e ".[dev]" && pytest`. They also check that the results agree with the first version of the project.
 
@@ -92,7 +92,7 @@ src/lublin_pharmacies/
   need.py       need index
   siting.py     candidate grid, scoring, choice of sites, simulation
   pipeline.py   runs all steps
-  figures.py, webmap.py, style.py
+  figures.py, webmap.py, animation.py, style.py
 data/raw/       input files
 results/        tables
 tests/          unit tests and comparison with the original results

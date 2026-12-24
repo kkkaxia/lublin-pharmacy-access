@@ -2,6 +2,19 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [1.0.1] - 2026-12-24
+
+### Added
+
+- `docs/coverage.gif`: the area near a pharmacy while the radius grows from 0 to 1000 m, then the five proposed sites.
+  `python -m lublin_pharmacies.animation` draws it again.
+- `results/coverage_by_radius.csv` with the share of the city for every radius in the animation, and a test that
+  computes the shares again.
+
+### Changed
+
+- In the README the animation replaces the 500 m map, and the need index map is linked instead of shown.
+
 ## [1.0.0] - 2026-12-24
 
 ### Changed

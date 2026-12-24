@@ -15,6 +15,8 @@ dostęp w każdej z 27 dzielnic, porządkuje dzielnice według zapotrzebowania i
 **[Otwórz mapę interaktywną](https://kkkaxia.github.io/lublin-pharmacy-access/map/)** | [Wyniki](#wyniki) |
 [Metoda](#metoda) | [Uruchomienie](#uruchomienie) | [Dane](#dane)
 
+<img src="docs/coverage.gif" alt="Animowana mapa Lublina: koła wokół 136 aptek rosną od 0 do 1000 m. Przy promieniu 500 m obejmują 31,7% miasta, a przy 1000 m 56,4%. Z pięcioma nowymi aptekami udział przy 500 m wynosi 33,5%" width="100%">
+
 ## Wyniki
 
 | | |
@@ -24,17 +26,15 @@ dostęp w każdej z 27 dzielnic, porządkuje dzielnice według zapotrzebowania i
 | Dzielnice bez apteki | Hajdów - Zadębie, Szerokie, Węglin Płn. |
 | Powierzchnia do 500 m po otwarciu pięciu nowych aptek | 33,5% (+1,8 punktu procentowego) |
 
-<p align="center">
-  <img src="docs/figures/coverage_500m.png" alt="Obszary Lublina w promieniu 500 m od apteki" width="49%">
-  <img src="docs/figures/need_index.png" alt="Wskaźnik zapotrzebowania według dzielnic i pięć proponowanych lokalizacji" width="49%">
-</p>
-
 Pięć kół o promieniu 500 m pokrywa najwyżej 2,7% miasta, a proponowane miejsca leżą blisko jego granicy, więc część tej
 powierzchni wypada poza Lublin. Model nie wie, gdzie mieszkają ludzie, i to jest jego główne ograniczenie.
 
 <p align="center">
   <img src="docs/figures/need_ranking.png" alt="Dziesięć dzielnic o najwyższym wskaźniku zapotrzebowania" width="80%">
 </p>
+
+Wskaźnik dla wszystkich 27 dzielnic pokazuje [osobna mapa](docs/figures/need_index.png), na której zaznaczono też pięć
+proponowanych miejsc.
 
 | Miejsce | Dzielnica | Najbliższa apteka dziś | Ocena |
 |---:|---|---:|---:|
@@ -69,7 +69,7 @@ python -m lublin_pharmacies
 ```
 
 Polecenie w kilka sekund odtwarza tabele, wykresy i mapę interaktywną. Opcja `--walk 800` zmienia odległość dojścia,
-a `--sites 10` liczbę proponowanych miejsc.
+a `--sites 10` liczbę proponowanych miejsc. Animację tworzy osobne polecenie, `python -m lublin_pharmacies.animation`.
 
 Testy: `pip install -e ".[dev]" && pytest`. Sprawdzają też, czy wyniki zgadzają się z pierwszą wersją projektu.
 
@@ -92,7 +92,7 @@ src/lublin_pharmacies/
   need.py       wskaźnik zapotrzebowania
   siting.py     siatka kandydatów, ocena, wybór miejsc, symulacja
   pipeline.py   wszystkie kroki po kolei
-  figures.py, webmap.py, style.py
+  figures.py, webmap.py, animation.py, style.py
 data/raw/       dane wejściowe
 results/        tabele
 tests/          testy jednostkowe i porównanie z pierwotnymi wynikami
