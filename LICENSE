@@ -1,0 +1,10 @@
+Copyright (c) 2026 the authors. All rights reserved.
+
+The source code is published for viewing. Copying, modifying or distributing it requires written permission.
+
+Third-party content keeps its own licence:
+
+- data/raw/pharmacies_lublin.geojson and data/raw/lublin_boundary.geojson: (c) OpenStreetMap contributors,
+  Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright
+- data/raw/lublin_districts.zip: spatial data of the City of Lublin, https://gis.lublin.eu
+- src/lublin_pharmacies/fonts: SIL Open Font License 1.1, see the OFL files in that folder

@@ -1,176 +1,116 @@
-# Analiza dostępności aptek w Lublinie z wykorzystaniem GIS
+<a id="readme-top"></a>
 
-Projekt dotyczy analizy przestrzennej dostępności aptek w Lublinie z wykorzystaniem metod GIS oraz otwartych danych przestrzennych.
+<p align="right"><b>English</b> | <a href="README.pl.md">Polski</a></p>
 
-Głównym celem projektu jest sprawdzenie, jak apteki są rozmieszczone w dzielnicach Lublina oraz które części miasta mają lepszy lub gorszy dostęp do aptek.
+<img src="docs/banner.png" alt="Map of Lublin: districts shaded by the need for a pharmacy, with proposed sites marked" width="100%">
 
-## Temat projektu
+[![CI](https://img.shields.io/github/actions/workflow/status/kkkaxia/lublin-pharmacy-access/ci.yml?style=for-the-badge&label=tests&color=1e2648)](https://github.com/kkkaxia/lublin-pharmacy-access/actions/workflows/ci.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10+-1e2648?style=for-the-badge)
 
-**GIS — analiza danych przestrzennych**
+# Pharmacy access in Lublin
 
-## Pytanie badawcze
+Lublin has 136 pharmacies, but only 32% of its area lies within 500 m of one. This project measures access in each of
+the 27 districts, ranks the districts by need and proposes sites for five new pharmacies.
 
-Czy mieszkańcy różnych dzielnic Lublina mają podobny dostęp przestrzenny do aptek?
+**[Open the interactive map](https://kkkaxia.github.io/lublin-pharmacy-access/map/)** | [Results](#results) |
+[Method](#method) | [Run it](#run-it) | [Data](#data)
 
-## Główne cele projektu
+## Results
 
-- Pobranie lokalizacji aptek z OpenStreetMap.
-- Pobranie granic administracyjnych dzielnic Lublina.
-- Przygotowanie i oczyszczenie danych przestrzennych.
-- Przypisanie aptek do dzielnic za pomocą operacji spatial join.
-- Obliczenie liczby aptek w każdej dzielnicy.
-- Obliczenie gęstości aptek na kilometr kwadratowy.
-- Utworzenie buforów 500 m i 1000 m wokół aptek.
-- Analiza obszarów znajdujących się w zasięgu aptek.
-- Wizualizacja wyników za pomocą map statycznych, wykresów oraz interaktywnej mapy HTML.
+| | |
+|---|---|
+| City area within 500 m of a pharmacy | 31.7% |
+| City area within 1000 m | 56.4% |
+| Districts without any pharmacy | Hajdów - Zadębie, Szerokie, Węglin Płn. |
+| Area within 500 m after opening five new sites | 33.5% (+1.8 percentage points) |
 
-## Technologie
+<p align="center">
+  <img src="docs/figures/coverage_500m.png" alt="Areas of Lublin within 500 m of a pharmacy" width="49%">
+  <img src="docs/figures/need_index.png" alt="Need index by district and five proposed sites" width="49%">
+</p>
 
-Projekt został wykonany w języku Python z wykorzystaniem bibliotek:
+Five circles of 500 m cover at most 2.7% of the city, and the proposed sites lie near its boundary, so part of that area
+falls outside Lublin. The model does not know where people live, which is its main limitation.
 
-- GeoPandas
-- Pandas
-- OSMnx
-- Shapely
-- Matplotlib
-- Folium
-- Branca
+<p align="center">
+  <img src="docs/figures/need_ranking.png" alt="Ten districts with the highest need index" width="80%">
+</p>
 
-## Struktura projektu
+| Site | District | Nearest pharmacy now | Score |
+|---:|---|---:|---:|
+| 1 | Hajdów - Zadębie | 4.3 km | 0.95 |
+| 2 | Hajdów - Zadębie | 3.5 km | 0.82 |
+| 3 | Ponikwoda | 4.7 km | 0.73 |
+| 4 | Szerokie | 2.7 km | 0.71 |
+| 5 | Abramowice | 3.7 km | 0.70 |
 
-```text
-gis-lublin-pharmacies/
-│
-├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── maps/
-│
-├── src/
-│   ├── download_data.py
-│   ├── preprocess.py
-│   ├── download_districts.py
-│   ├── analyze_districts.py
-│   ├── buffer_analysis.py
-│   └── create_interactive_map.py
-│
-├── tables/
-│
-├── README.md
-├── DESC.md
-├── EXAMPLE.md
-├── requirements.txt
-└── .gitignore
-```
+Full tables: [districts.csv](results/districts.csv), [sites.csv](results/sites.csv).
 
-## Źródła danych
+## Method
 
-W projekcie wykorzystano dwa główne źródła danych.
+1. **Coverage.** Circles of 500 m and 1000 m around every pharmacy are merged and clipped to the city boundary.
+2. **Need index.** The uncovered share of a district (in %) is divided by its number of pharmacies. A district with
+   none is divided by 0.5, so the index can reach 200.
+3. **Candidate sites.** A 500 m grid covers the area with no pharmacy within walking distance. Each point gets a score:
+   70% for the distance to the nearest pharmacy and 30% for the need index of its district.
+4. **Choice.** The best points are taken one by one, and each has to be at least 1500 m from those already chosen.
+5. **Simulation.** Coverage is computed again with the new sites included.
 
-### 1. OpenStreetMap
+All parameters are in [`config.py`](src/lublin_pharmacies/config.py).
 
-Lokalizacje aptek zostały pobrane z OpenStreetMap za pomocą biblioteki OSMnx. Wybrane zostały obiekty oznaczone tagiem:
-
-```text
-amenity=pharmacy
-```
-
-### 2. Otwarte dane przestrzenne miasta Lublin
-
-Granice dzielnic Lublina zostały pobrane z oficjalnego serwisu danych przestrzennych miasta Lublin w formacie SHP.
-
-## Układy współrzędnych
-
-W projekcie wykorzystano kilka układów współrzędnych:
-
-- `EPSG:4326` — układ geograficzny używany do zapisu i wyświetlania danych na mapach internetowych.
-- `EPSG:2179` — oryginalny układ współrzędnych pliku SHP z granicami dzielnic.
-- `EPSG:2180` — układ płaski używany do obliczania odległości, powierzchni i buforów w metrach.
-
-## Instalacja
-
-Najpierw należy utworzyć środowisko wirtualne:
+## Run it
 
 ```bash
-python -m venv .venv
+git clone https://github.com/kkkaxia/lublin-pharmacy-access.git
+cd lublin-pharmacy-access
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e .
+python -m lublin_pharmacies
 ```
 
-Następnie aktywować środowisko w Windows PowerShell:
+The command rebuilds the tables, figures and the interactive map in a few seconds. Options: `--walk 800` changes the
+walking distance, `--sites 10` the number of proposed sites.
 
-```bash
-.venv\Scripts\activate
-```
+Tests: `pip install -e ".[dev]" && pytest`. They also check that the results agree with the first version of the project.
 
-Potem należy zainstalować wymagane biblioteki:
+## Data
 
-```bash
-pip install -r requirements.txt
-```
+| Layer | Source | Licence |
+|---|---|---|
+| Pharmacies, city boundary | [OpenStreetMap](https://www.openstreetmap.org/copyright), May 2026 | ODbL |
+| District boundaries | [City of Lublin spatial data](https://gis.lublin.eu) | open data |
 
-## Uruchomienie projektu
+`python -m lublin_pharmacies.download` fetches the current state of both sources (needs `pip install -e ".[download]"`).
+The numbers above will then change.
 
-Skrypty należy uruchamiać w podanej kolejności:
-
-```bash
-python src/download_data.py
-python src/preprocess.py
-python src/download_districts.py
-python src/analyze_districts.py
-python src/buffer_analysis.py
-python src/create_interactive_map.py
-```
-
-## Pliki wynikowe
-
-Projekt generuje kilka typów plików wynikowych.
-
-### Tabele
+## Structure
 
 ```text
-tables/district_pharmacy_stats.csv
-tables/pharmacies_with_districts.csv
-tables/district_buffer_coverage_stats.csv
+src/lublin_pharmacies/
+  data.py       loads and cleans the three layers
+  access.py     pharmacies and coverage by district
+  need.py       need index
+  siting.py     candidate grid, scoring, choice of sites, simulation
+  pipeline.py   runs all steps
+  figures.py, webmap.py, style.py
+data/raw/       input files
+results/        tables
+tests/          unit tests and comparison with the original results
 ```
 
-### Mapy statyczne i wykresy
+## Limitations
 
-```text
-maps/pharmacies_count_by_district.png
-maps/pharmacies_density_by_district.png
-maps/pharmacies_and_districts.png
-maps/pharmacy_ranking_by_district.png
-maps/pharmacy_density_ranking.png
-maps/pharmacy_buffer_500m_map.png
-maps/pharmacy_buffer_1000m_map.png
-maps/pharmacy_uncovered_500m_map.png
-maps/district_coverage_500m_map.png
-maps/district_coverage_1000m_map.png
-maps/district_buffer_coverage_chart.png
-```
+- Distances are straight lines, so real walking routes are longer.
+- Every square metre counts the same. Adding population data would show how many people gain access.
+- OpenStreetMap may lack some pharmacies or contain closed ones.
+- The weights 70/30 and the value 0.5 for empty districts are assumptions, not estimates.
 
-### Mapa interaktywna
+## About
 
-```text
-maps/lublin_pharmacies_interactive_map.html
-```
+The first version was a pair project at Lublin University of Technology in May 2026. My part was the need index, the
+choice of sites and the simulation. The whole code was refactored in December 2026. The full history is in the
+[commits](https://github.com/kkkaxia/lublin-pharmacy-access/commits/main) and the [changelog](CHANGELOG.md).
 
-Ten plik można otworzyć w przeglądarce internetowej.
+Contact: [mail@kkkaxia.com](mailto:mail@kkkaxia.com), [LinkedIn](https://www.linkedin.com/in/kateryna-zinchuk-951a0134a)
 
-## Najważniejsze wyniki
-
-W analizie zidentyfikowano **136 aptek** w Lublinie.
-
-Całkowita powierzchnia Lublina wynosi około **147,47 km²**.
-
-Średnia gęstość aptek dla całego miasta wynosi około **0,92 apteki/km²**.
-
-Analiza bufora 500 m wykazała, że **31,71% powierzchni miasta** znajduje się w odległości do 500 m od apteki.
-
-Analiza bufora 1000 m wykazała, że **56,41% powierzchni miasta** znajduje się w odległości do 1000 m od apteki.
-
-## Ograniczenia analizy
-
-Analiza buforowa została wykonana na podstawie odległości euklidesowej. Oznacza to, że odległość liczona jest w linii prostej, a nie po rzeczywistej sieci ulic lub chodników.
-
-Dane z OpenStreetMap mogą być niepełne lub zawierać drobne nieścisłości, ponieważ są tworzone i aktualizowane przez społeczność użytkowników.
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
